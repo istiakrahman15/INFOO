@@ -8,7 +8,6 @@
 # ===========================================================
 
 import asyncio
-import os
 import json
 import uuid
 import time
@@ -81,14 +80,19 @@ CLIENT_VERSION = "1.132.1"
 # ===========================================================
 # CREDENTIALS
 # ===========================================================
-# Credentials come from environment variables - never hardcode real accounts.
-# Set FF_BD_UID / FF_BD_PASSWORD (and FF_IND_*, FF_BR_*) in Vercel env settings.
 ACCOUNT_CREDENTIALS = {
-    region: {
-        "uid": os.environ.get(f"FF_{region}_UID", ""),
-        "password": os.environ.get(f"FF_{region}_PASSWORD", ""),
-    }
-    for region in ("BD", "IND", "BR")
+    "BD": {
+        "uid": "8521256259",
+        "password": "A53EE04F855FDA6B5BF77734335F47006937F90DAE6B52F75C2073BA672751E3",
+    },
+    "IND": {
+        "uid": "IND-UID",
+        "password": "IND-PASS",
+    },
+    "BR": {
+        "uid": "BR-UID",
+        "password": "BR-PASS",
+    },
 }
 
 REGION_CONFIG = {
@@ -244,7 +248,7 @@ OAUTH_HEADERS = {
 OAUTH_PAYLOAD_TEMPLATE = {
     "response_type": "token",
     "client_type": "2",
-    "client_secret": os.environ.get("FF_CLIENT_SECRET", ""),
+    "client_secret": "2ee44819e9b4598845141067b281621874d0d5d7af9d8f7e00c1e54715b7d1e3",
     "client_id": "100067",
 }
 
@@ -307,7 +311,7 @@ async def major_login_full(open_id, access_token):
 
     for attempt in range(3):
         try:
-            async with httpx.AsyncClient(timeout=15.0) as client:
+            async with httpx.AsyncClient(timeout=15.0, verify=False) as client:
                 r = await client.post(url, content=encrypted, headers=headers)
 
             if r.status_code == 200:
@@ -374,7 +378,7 @@ def decode_jwt(token):
 # ===========================================================
 async def generate_token_direct(region):
     cred = ACCOUNT_CREDENTIALS.get(region)
-    if not cred or not cred.get('uid') or not cred.get('password'):
+    if not cred:
         return None
 
     creds, err = await oauth_guest(cred['uid'], cred['password'])
@@ -436,7 +440,7 @@ async def GetAccountInformation(uid, region):
             'ReleaseVersion': config['release_version'],
         }
 
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(timeout=15.0, verify=False) as client:
             resp = await client.post(server_url + '/GetPlayerPersonalShow',
                                      content=data_enc, headers=headers)
 
@@ -782,12 +786,11 @@ async def full_login(uid, password):
     return _build_token_response(open_id, access_token, ml["token"]), None
 
 
-@app.route('/token', methods=['POST'])
-@app.route('/login', methods=['POST'])
+@app.route('/token', methods=['GET'])
+@app.route('/login', methods=['GET'])
 def route_login():
-    data = request.get_json(silent=True) or request.form
-    uid = data.get('uid')
-    password = data.get('password')
+    uid = request.args.get('uid')
+    password = request.args.get('password')
     if not uid or not password:
         return _jsonify({"status": "failed", "message": "Missing uid or password"}, 400)
     result, err = asyncio.run(full_login(uid, password))
@@ -796,11 +799,10 @@ def route_login():
     return _jsonify(result)
 
 
-@app.route('/access-jwt', methods=['POST'])
+@app.route('/access-jwt', methods=['GET'])
 def route_access_jwt():
-    data = request.get_json(silent=True) or request.form
-    access_token = data.get('access_token')
-    open_id = data.get('open_id')
+    access_token = request.args.get('access_token')
+    open_id = request.args.get('open_id')
     if not access_token:
         return _jsonify({"status": "failed", "message": "Missing access_token"}, 400)
     if not open_id:
