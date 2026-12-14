@@ -1,10 +1,10 @@
 # ===========================================================
-#  RG RIFAT 07 — Free Fire Player Info API
+#  Itz Shuvo Shop — Free Fire Player Info API
 #  Vercel-ready / BD-focused / Extended Player Details
-#  Branding: RG RIFAT 07
-#  Channel: https://t.me/HYPER_APEX_PRIME
-#  Group:   https://t.me/RIFAT_X_HYPER
-#  Owner:   @RG_RIFAT_07
+#  Branding: Itz Shuvo Shop
+#  Channel: https://t.me/Itzshuvoshop
+#  Group:   https://t.me/Itzshuvoshop
+#  Owner:   @IstiakRahman
 # ===========================================================
 
 import asyncio
@@ -60,12 +60,12 @@ app = Flask(__name__)
 CORS(app)
 
 # ===========================================================
-# RG RIFAT 07 BRANDING
+# ITZ SHUVO SHOP BRANDING
 # ===========================================================
-BRAND_NAME = "RG RIFAT 07"
-OWNER_HANDLE = "@RG_RIFAT_07"
-CHANNEL_URL = "https://t.me/HYPER_APEX_PRIME"
-GROUP_URL = "https://t.me/RIFAT_X_HYPER"
+BRAND_NAME = "Itz Shuvo Shop"
+OWNER_HANDLE = "@IstiakRahman"
+CHANNEL_URL = "https://t.me/Itzshuvoshop"
+GROUP_URL = "https://t.me/Itzshuvoshop"
 
 # ===========================================================
 # CONFIG
@@ -824,7 +824,7 @@ def home():
         "owner": OWNER_HANDLE,
         "channel": CHANNEL_URL,
         "group": GROUP_URL,
-        "credit": BRAND_NAME
+        "credit": "Istiak Rahman"
     })
 
 
